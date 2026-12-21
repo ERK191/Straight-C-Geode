@@ -1,5 +1,5 @@
 {
-	"geode": "v6.0.0",
+	"geode": "6.0.0",
 	"gd": {
 		"win": "2.2091"
 	},
@@ -7,5 +7,5 @@
 	"id": "erk191.straight-c-geode",
 	"name": "Straight-C-Geode",
 	"developer": "ERK191",
-	"description": "Locks player icon rotation visually without changing hitboxes. see more at https://github.com/ERK191/Straight-C-Geode"
+	"description": "Locks player icon rotation visually without changing hitboxes. See more at https://github.com/ERK191/Straight-C-Geode"
 }

@@ -1,0 +1,28 @@
+name: Build Geode Mod
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-win:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Geode CLI
+        shell: pwsh
+        run: |
+          irm https://raw.githubusercontent.com/geode-sdk/cli/main/install.ps1 | iex
+          echo "$HOME/.local/bin" >> $env:GITHUB_PATH
+
+      - name: Build mod
+        run: geode build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Straight-C-Geode-Windows
+          path: build/*.geode

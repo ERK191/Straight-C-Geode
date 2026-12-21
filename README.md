@@ -6,5 +6,5 @@ It is a Geometry Dash mod that allows you to make the player rotation to be stuc
 # Is hitboxes affected?
 Nope hitboxes remain the same unless you have cheats.... But this mod is not a cheat mod it is a Joke mod.
 
-#How do I set it up?
+# How do I set it up?
 I'll find out how because still in dev.

@@ -13,10 +13,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install Geode CLI
-        shell: pwsh
-        run: |
-          irm https://raw.githubusercontent.com/geode-sdk/cli/main/install.ps1 | iex
-          echo "$HOME/.local/bin" >> $env:GITHUB_PATH
+        run: winget install --id GeodeSDK.GeodeCLI --exact --silent --accept-package-agreements --accept-source-agreements
 
       - name: Build mod
         run: geode build

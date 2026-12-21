@@ -12,19 +12,19 @@ Go to the Geode menu and click the gear icon (Settings Tab) and after that click
 
 
 Official website: https://erk191.github.io/
-
-
-
-
-
-
-
-
-
-
-
-
-
+ 
+  
+ 
+ 
+     
+  
+  
+  
+  
+  
+   
+ 
+ 
 AI generated README.md
 
 # Straight-C-Geode

@@ -3,11 +3,11 @@
 
 using namespace geode::prelude;
 
-class $modify(StraightIconPlayer, PlayerObject) {
+class $modify(MyPlayerObject, PlayerObject) {
     void update(float dt) {
         PlayerObject::update(dt);
-
-        // Visual-only rotation reset; leave hitboxes, position, and physics untouched.
+        // Visual-only rotation reset example:
+        // Keep physics/hitbox state untouched while resetting visual rotation if needed
         this->setRotation(0.f);
     }
 };

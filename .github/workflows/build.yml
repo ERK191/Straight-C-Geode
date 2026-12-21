@@ -6,20 +6,21 @@ on:
     branches: [ main ]
 
 jobs:
-  build-win:
+  build:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Geode CLI
-        run: winget install --id GeodeSDK.GeodeCLI --exact --silent --accept-package-agreements --accept-source-agreements
-
-      - name: Build mod
-        run: geode build
+      - name: Build Geode mod
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: Win64
+          sdk: given
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Straight-C-Geode-Windows
-          path: build/*.geode
+          name: Straight-C-Geode-Win64
+          path: ${{ steps.build.outputs.build-output }}

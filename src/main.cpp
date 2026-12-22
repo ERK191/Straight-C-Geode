@@ -1,81 +1,67 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PauseLayer.hpp>
-#include <Geode/ui/GeodeUI.hpp>
 #include <cmath>
 #include <string>
 
 using namespace geode::prelude;
 
 namespace {
-    float g_timer = 0.f;
+    double g_rotationTimer = 0.0;
 
-    void applyFunnyVisuals(PlayerObject* player, std::string const& mode, float speed, float dt) {
-        if (!player) return;
-
+    float computeTargetRotation(std::string const& mode, double offsetAngle, double speed, double t) {
         if (mode == "locked-0") {
-            player->setRotation(0.f);
-        } else if (mode == "weird-offset") {
-            // Quirky angled drift/offset look similar to the clip
-            float wave = std::sin(g_timer * (speed * 0.5f)) * 45.f;
-            player->setRotation(wave + 25.f);
-        } else if (mode == "spin-chaos") {
-            player->setRotation(player->getRotation() + speed * 45.f * dt);
-        } else if (mode == "wobble") {
-            float jitter = std::sin(g_timer * speed * 3.f) * 22.f;
-            player->setRotation(jitter);
-        } else if (mode == "upside-down") {
-            player->setRotation(180.f);
+            return 0.0f;
         }
+        if (mode == "weird-offset") {
+            return static_cast<float>(offsetAngle);
+        }
+        if (mode == "spin-chaos") {
+            return static_cast<float>(std::fmod(t * speed * 45.0, 360.0));
+        }
+        if (mode == "wobble") {
+            return static_cast<float>(std::sin(t * speed) * offsetAngle);
+        }
+        if (mode == "upside-down") {
+            return 180.0f;
+        }
+        return 0.0f;
+    }
+
+    void applyVisualRotation(PlayerObject* player, float angle) {
+        if (!player) {
+            return;
+        }
+        player->setRotation(angle);
     }
 }
 
-class $modify(StraightCGameLayer, GJBaseGameLayer) {
+class $modify(MyBaseGameLayer, GJBaseGameLayer) {
     void update(float dt) {
         GJBaseGameLayer::update(dt);
-        g_timer += dt;
 
-        auto mod = Mod::get();
+        auto* mod = Mod::get();
+        if (!mod->getSettingValue<bool>("enabled")) {
+            return;
+        }
+
+        bool affectPractice = mod->getSettingValue<bool>("affect-practice");
+        if (this->m_isPracticeMode && !affectPractice) {
+            return;
+        }
+
+        g_rotationTimer += static_cast<double>(dt);
+
         auto mode = mod->getSettingValue<std::string>("visual-mode");
-        auto speed = static_cast<float>(mod->getSettingValue<double>("wobble-speed"));
-        auto affectP2 = mod->getSettingValue<bool>("affect-p2");
+        double offsetAngle = mod->getSettingValue<double>("offset-angle");
+        double speed = mod->getSettingValue<double>("wobble-speed");
+        bool affectP2 = mod->getSettingValue<bool>("affect-p2");
 
-        applyFunnyVisuals(m_player1, mode, speed, dt);
+        float targetAngle = computeTargetRotation(mode, offsetAngle, speed, g_rotationTimer);
+
+        applyVisualRotation(this->m_player1, targetAngle);
         if (affectP2) {
-            applyFunnyVisuals(m_player2, mode, speed, dt);
+            applyVisualRotation(this->m_player2, targetAngle);
         }
-    }
-};
-
-class $modify(StraightCPauseLayer, PauseLayer) {
-    void customSetup() {
-        PauseLayer::customSetup();
-
-        auto btnSpr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn_001.png");
-        if (!btnSpr) {
-            btnSpr = CCSprite::createWithSpriteFrameName("GJ_plusBtn_001.png");
-        }
-        btnSpr->setScale(0.75f);
-
-        auto btn = CCMenuItemSpriteExtra::create(
-            btnSpr,
-            this,
-            menu_selector(StraightCPauseLayer::onOpenStraightCSettings)
-        );
-        btn->setID("straight-c-settings-btn"_spr);
-
-        if (auto menu = this->getChildByID("right-button-menu")) {
-            menu->addChild(btn);
-            menu->updateLayout();
-        } else {
-            auto fallbackMenu = CCMenu::create();
-            fallbackMenu->setPosition({ 45.f, 120.f });
-            fallbackMenu->addChild(btn);
-            this->addChild(fallbackMenu, 10);
-        }
-    }
-
-    void onOpenStraightCSettings(CCObject*) {
-        geode::openSettingsPopup(Mod::get());
     }
 };

@@ -14,6 +14,12 @@
     "gameplay"
   ],
   "settings": {
+    "enabled": {
+      "name": "Enable Mod Effects",
+      "description": "Turn visual rotation effects on or off without disabling the mod in Geode.",
+      "type": "bool",
+      "default": true
+    },
     "visual-mode": {
       "name": "Icon Visual Mode",
       "description": "Switch between 0° lock, weird offset rotation, or funny visual modes.",
@@ -24,22 +30,44 @@
         "weird-offset",
         "spin-chaos",
         "wobble",
-        "upside-down"
-      ]
+        "upside-down",
+        "jitter",
+        "pendulum",
+        "disco-flip"
+      ],
+      "enable-if": "enabled"
+    },
+    "offset-angle": {
+      "name": "Weird Offset Angle",
+      "description": "Custom rotation angle in degrees used by weird-offset, wobble, and jitter modes.",
+      "type": "float",
+      "default": 15.0,
+      "min": -180.0,
+      "max": 180.0,
+      "enable-if": "enabled"
     },
     "wobble-speed": {
       "name": "Funny Effect Speed",
-      "description": "Controls how fast spin or wobble modes animate.",
+      "description": "Controls how fast spin, wobble, jitter, pendulum, and disco-flip modes animate.",
       "type": "float",
       "default": 8.0,
       "min": 1.0,
-      "max": 30.0
+      "max": 30.0,
+      "enable-if": "enabled"
     },
     "affect-p2": {
       "name": "Affect Player 2",
       "description": "Apply the visual mode to Player 2 as well.",
       "type": "bool",
-      "default": true
+      "default": true,
+      "enable-if": "enabled"
+    },
+    "affect-practice": {
+      "name": "Affect Practice Mode",
+      "description": "Keep visual rotation active while playing in practice mode.",
+      "type": "bool",
+      "default": true,
+      "enable-if": "enabled"
     }
   }
 }

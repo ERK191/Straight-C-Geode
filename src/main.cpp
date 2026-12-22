@@ -1,15 +1,16 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
 #include <Geode/modify/PauseLayer.hpp>
+#include <Geode/ui/GeodeUI.hpp>
 #include <cmath>
 #include <string>
 
 using namespace geode::prelude;
 
 namespace {
-    double g_rotationTimer = 0.0;
+    double g_timer = 0.0;
 
-    float computeTargetRotation(std::string const& mode, double offsetAngle, double speed, double t) {
+    float getFunnyAngle(std::string const& mode, double offsetAngle, double speed, double t) {
         if (mode == "locked-0") {
             return 0.0f;
         }
@@ -25,6 +26,15 @@ namespace {
         if (mode == "upside-down") {
             return 180.0f;
         }
+        if (mode == "jitter") {
+            return static_cast<float>(std::sin(t * speed * 37.0) * std::cos(t * speed * 19.0) * offsetAngle);
+        }
+        if (mode == "pendulum") {
+            return static_cast<float>(std::sin(t * speed * 2.0) * 65.0);
+        }
+        if (mode == "disco-flip") {
+            return (std::fmod(t * speed, 1.0) < 0.5) ? 0.0f : 180.0f;
+        }
         return 0.0f;
     }
 
@@ -36,7 +46,40 @@ namespace {
     }
 }
 
-class $modify(MyBaseGameLayer, GJBaseGameLayer) {
+class $modify(StraightCPauseLayer, PauseLayer) {
+    void customSetup() {
+        PauseLayer::customSetup();
+
+        auto* menu = this->getChildByID("left-button-menu");
+        if (!menu) {
+            menu = CCMenu::create();
+            menu->setID("straight-c-settings-menu");
+            menu->setPosition({ 40.f, 40.f });
+            this->addChild(menu);
+        }
+
+        auto* spr = CCSprite::createWithSpriteFrameName("GJ_optionsBtn_001.png");
+        if (!spr) {
+            return;
+        }
+        spr->setScale(0.75f);
+
+        auto* btn = CCMenuItemSpriteExtra::create(
+            spr,
+            this,
+            menu_selector(StraightCPauseLayer::onOpenStraightCSettings)
+        );
+        btn->setID("straight-c-settings-btn");
+        menu->addChild(btn);
+        menu->updateLayout();
+    }
+
+    void onOpenStraightCSettings(CCObject*) {
+        geode::openSettingsPopup(Mod::get());
+    }
+};
+
+class $modify(StraightCGameLayer, GJBaseGameLayer) {
     void update(float dt) {
         GJBaseGameLayer::update(dt);
 
@@ -45,19 +88,18 @@ class $modify(MyBaseGameLayer, GJBaseGameLayer) {
             return;
         }
 
-        bool affectPractice = mod->getSettingValue<bool>("affect-practice");
-        if (this->m_isPracticeMode && !affectPractice) {
+        if (this->m_isPracticeMode && !mod->getSettingValue<bool>("affect-practice")) {
             return;
         }
 
-        g_rotationTimer += static_cast<double>(dt);
+        g_timer += static_cast<double>(dt);
 
         auto mode = mod->getSettingValue<std::string>("visual-mode");
         double offsetAngle = mod->getSettingValue<double>("offset-angle");
         double speed = mod->getSettingValue<double>("wobble-speed");
         bool affectP2 = mod->getSettingValue<bool>("affect-p2");
 
-        float targetAngle = computeTargetRotation(mode, offsetAngle, speed, g_rotationTimer);
+        float targetAngle = getFunnyAngle(mode, offsetAngle, speed, g_timer);
 
         applyVisualRotation(this->m_player1, targetAngle);
         if (affectP2) {

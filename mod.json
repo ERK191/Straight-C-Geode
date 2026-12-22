@@ -5,7 +5,7 @@
   },
   "id": "erk191.straight-c-geode",
   "name": "Straight-C-Geode",
-  "version": "1.1",
+  "version": "1.1.0",
   "developer": "ERK191",
   "description": "Adds visual-only icon rotation modes and a pause-menu settings button for Geometry Dash.",
   "tags": [

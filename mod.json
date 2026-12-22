@@ -1,11 +1,45 @@
 {
-	"geode": "6.0.0",
-	"gd": {
-		"win": "2.2091"
-	},
-	"version": "v1.0.0",
-	"id": "erk191.straight-c-geode",
-	"name": "Straight-C-Geode",
-	"developer": "ERK191",
-	"description": "Locks player icon rotation visually without changing hitboxes. See more at https://github.com/ERK191/Straight-C-Geode"
+  "geode": "6.0.0",
+  "gd": {
+    "win": "2.2091"
+  },
+  "id": "erk191.straight-c-geode",
+  "name": "Straight-C-Geode",
+  "version": "1.1.0",
+  "developer": "ERK191",
+  "description": "Adds visual-only icon rotation modes and a pause-menu settings button for Geometry Dash.",
+  "tags": [
+    "Joke",
+    "Customization",
+    "Gameplay"
+  ],
+  "settings": {
+    "visual-mode": {
+      "name": "Icon Visual Mode",
+      "description": "Switch between 0° lock, weird offset rotation, or funny visual modes.",
+      "type": "string",
+      "default": "locked-0",
+      "one-of": [
+        "locked-0",
+        "weird-offset",
+        "spin-chaos",
+        "wobble",
+        "upside-down"
+      ]
+    },
+    "wobble-speed": {
+      "name": "Funny Effect Speed",
+      "description": "Controls how fast spin or wobble modes animate.",
+      "type": "float",
+      "default": 8.0,
+      "min": 1.0,
+      "max": 30.0
+    },
+    "affect-p2": {
+      "name": "Affect Player 2",
+      "description": "Apply the visual mode to Player 2 as well.",
+      "type": "bool",
+      "default": true
+    }
+  }
 }
